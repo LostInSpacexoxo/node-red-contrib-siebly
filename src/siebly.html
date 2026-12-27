@@ -1,0 +1,256 @@
+<script type="text/javascript">
+  (function () {
+    const symbols = {
+      gateio: "BTC_USDT",
+      kucoin: "BTC-USDT",
+      coinbase: "BTC-USD",
+      hyperliquid: "BTC",
+      kraken: "XBTUSD",
+      htx: "btcusdt",
+      binance: "BTCUSDT",
+      bybit: "BTCUSDT",
+      okx: "BTC-USDT",
+      bitget: "BTCUSDT",
+    };
+    for (const kind of ["quote", "book", "trades", "order", "cancel"]) {
+      const trading = kind === "order" || kind === "cancel";
+      const defaults = {
+        name: { value: "" },
+        venue: { value: "binance", required: true },
+        symbol: { value: "BTCUSDT", required: true },
+      };
+      if (kind === "trades")
+        defaults.interval = {
+          value: 5,
+          required: true,
+          validate: (v) => Number.isInteger(+v) && +v >= 1 && +v <= 3600,
+        };
+      if (trading) defaults.live = { value: false };
+      if (kind === "order")
+        defaults.cap = {
+          value: "10",
+          required: true,
+          validate: (v) => +v > 0 && +v <= 100,
+        };
+      RED.nodes.registerType("siebly " + kind, {
+        category: "Siebly",
+        color: trading ? "#F2C2A8" : "#A7D6E4",
+        defaults,
+        inputs: kind === "trades" ? 0 : 1,
+        outputs: 1,
+        icon: trading
+          ? "font-awesome/fa-exchange"
+          : "font-awesome/fa-line-chart",
+        label: function () {
+          return (
+            (this.live === true ? "LIVE " : "") +
+            (this.name || this.venue + " " + this.symbol + " " + kind)
+          );
+        },
+        oneditprepare: function () {
+          const venue = $("#node-input-venue"),
+            symbol = $("#node-input-symbol");
+          let previous = this.venue;
+          venue
+            .on("change", function () {
+              if (symbol.val() === symbols[previous])
+                symbol.val(symbols[this.value]);
+              symbol.attr("placeholder", symbols[this.value]);
+              previous = this.value;
+              $(".siebly-disclosure").toggle(this.value === "hyperliquid");
+            })
+            .trigger("change");
+        },
+      });
+    }
+  })();
+</script>
+<script type="text/html" data-template-name="siebly quote">
+  <div class="form-row">
+    <label for="node-input-name">Name</label
+    ><input id="node-input-name" type="text" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-venue">Exchange</label
+    ><select id="node-input-venue">
+      <option value="gateio">gateio</option>
+      <option value="kucoin">kucoin</option>
+      <option value="coinbase">coinbase</option>
+      <option value="hyperliquid">hyperliquid</option>
+      <option value="kraken">kraken</option>
+      <option value="htx">htx</option>
+      <option value="binance">binance</option>
+      <option value="bybit">bybit</option>
+      <option value="okx">okx</option>
+      <option value="bitget">bitget</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-symbol">Symbol</label
+    ><input id="node-input-symbol" type="text" />
+  </div>
+</script>
+<script type="text/html" data-help-name="siebly quote">
+  <p>Send any message to read the best bid and ask as decimal strings.</p>
+  <p>Output in <code>msg.payload</code> includes venue and symbol.</p>
+</script>
+<script type="text/html" data-template-name="siebly book">
+  <div class="form-row">
+    <label for="node-input-name">Name</label
+    ><input id="node-input-name" type="text" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-venue">Exchange</label
+    ><select id="node-input-venue">
+      <option value="gateio">gateio</option>
+      <option value="kucoin">kucoin</option>
+      <option value="coinbase">coinbase</option>
+      <option value="hyperliquid">hyperliquid</option>
+      <option value="kraken">kraken</option>
+      <option value="htx">htx</option>
+      <option value="binance">binance</option>
+      <option value="bybit">bybit</option>
+      <option value="okx">okx</option>
+      <option value="bitget">bitget</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-symbol">Symbol</label
+    ><input id="node-input-symbol" type="text" />
+  </div>
+</script>
+<script type="text/html" data-help-name="siebly book">
+  <p>
+    Send any message for up to 20 bids and asks as [price, quantity] string
+    pairs.
+  </p>
+  <p>Output in <code>msg.payload</code> includes venue and symbol.</p>
+</script>
+<script type="text/html" data-template-name="siebly trades">
+  <div class="form-row">
+    <label for="node-input-name">Name</label
+    ><input id="node-input-name" type="text" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-venue">Exchange</label
+    ><select id="node-input-venue">
+      <option value="gateio">gateio</option>
+      <option value="kucoin">kucoin</option>
+      <option value="coinbase">coinbase</option>
+      <option value="hyperliquid">hyperliquid</option>
+      <option value="kraken">kraken</option>
+      <option value="htx">htx</option>
+      <option value="binance">binance</option>
+      <option value="bybit">bybit</option>
+      <option value="okx">okx</option>
+      <option value="bitget">bitget</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-symbol">Symbol</label
+    ><input id="node-input-symbol" type="text" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-interval">Seconds</label
+    ><input type="number" min="1" max="3600" id="node-input-interval" />
+  </div>
+</script>
+<script type="text/html" data-help-name="siebly trades">
+  <p>
+    Poll public trades every 1–3600 seconds. Emits one message per new trade
+    with id, price and quantity. Includes the initial snapshot and may miss
+    trades between polls.
+  </p>
+  <p>Output in <code>msg.payload</code> includes venue and symbol.</p>
+</script>
+<script type="text/html" data-template-name="siebly order">
+  <div class="form-row">
+    <label for="node-input-name">Name</label
+    ><input id="node-input-name" type="text" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-venue">Exchange</label
+    ><select id="node-input-venue">
+      <option value="gateio">gateio</option>
+      <option value="kucoin">kucoin</option>
+      <option value="coinbase">coinbase</option>
+      <option value="hyperliquid">hyperliquid</option>
+      <option value="kraken">kraken</option>
+      <option value="htx">htx</option>
+      <option value="binance">binance</option>
+      <option value="bybit">bybit</option>
+      <option value="okx">okx</option>
+      <option value="bitget">bitget</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-symbol">Symbol</label
+    ><input id="node-input-symbol" type="text" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-cap">Quote cap</label
+    ><input type="text" id="node-input-cap" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-live">Live</label
+    ><input type="checkbox" style="width:auto" id="node-input-live" /> Send real
+    requests using environment credentials
+  </div>
+  <div class="form-tips siebly-disclosure">
+    Hyperliquid perpetuals. The SDK may set referral SIEBLY and attempt builder
+    approval with a main wallet. Approved orders include a 0.1% Siebly builder
+    fee.
+  </div>
+</script>
+<script type="text/html" data-help-name="siebly order">
+  <p>
+    Send a payload with side (buy or sell), price and quantity as positive
+    decimal strings. Limit orders only. The quote currency cap is per order and
+    cannot exceed 100. Dry-run by default. Live mode requires environment
+    credentials.
+  </p>
+  <p>Output in <code>msg.payload</code> includes venue and symbol.</p>
+</script>
+<script type="text/html" data-template-name="siebly cancel">
+  <div class="form-row">
+    <label for="node-input-name">Name</label
+    ><input id="node-input-name" type="text" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-venue">Exchange</label
+    ><select id="node-input-venue">
+      <option value="gateio">gateio</option>
+      <option value="kucoin">kucoin</option>
+      <option value="coinbase">coinbase</option>
+      <option value="hyperliquid">hyperliquid</option>
+      <option value="kraken">kraken</option>
+      <option value="htx">htx</option>
+      <option value="binance">binance</option>
+      <option value="bybit">bybit</option>
+      <option value="okx">okx</option>
+      <option value="bitget">bitget</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-symbol">Symbol</label
+    ><input id="node-input-symbol" type="text" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-live">Live</label
+    ><input type="checkbox" style="width:auto" id="node-input-live" /> Send real
+    requests using environment credentials
+  </div>
+  <div class="form-tips siebly-disclosure">
+    Hyperliquid perpetuals. The SDK may set referral SIEBLY and attempt builder
+    approval with a main wallet. Approved orders include a 0.1% Siebly builder
+    fee.
+  </div>
+</script>
+<script type="text/html" data-help-name="siebly cancel">
+  <p>
+    Send a payload with orderId from a confirmed order. Live cancellation
+    requires the same venue, credentials and symbol in this process. Dry-run by
+    default. Live mode requires environment credentials.
+  </p>
+  <p>Output in <code>msg.payload</code> includes venue and symbol.</p>
+</script>
