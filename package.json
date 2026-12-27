@@ -1,0 +1,55 @@
+{
+  "name": "node-red-contrib-siebly",
+  "version": "0.1.0",
+  "license": "MIT",
+  "dependencies": {
+    "@siebly/htx-api": "1.2.1",
+    "@siebly/hyperliquid-api": "1.2.0",
+    "@siebly/kraken-api": "1.3.1",
+    "binance": "3.9.0",
+    "bitget-api": "3.4.1",
+    "bybit-api": "4.10.2",
+    "coinbase-api": "1.6.0",
+    "gateio-api": "1.9.0",
+    "kucoin-api": "2.8.1",
+    "okx-api": "3.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "@types/node-red": "1.3.5",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0"
+  },
+  "description": "Keyless market data and guarded limit orders for Node-RED using the Siebly SDKs",
+  "keywords": [
+    "node-red",
+    "trading",
+    "siebly"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/siebly.html"
+  ],
+  "main": "dist/siebly.js",
+  "node-red": {
+    "version": ">=4.0.0",
+    "nodes": {
+      "siebly": "dist/siebly.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && node -e \"require('node:fs').copyFileSync('src/siebly.html','dist/siebly.html')\"",
+    "lint": "eslint src test scripts",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "test:live": "node scripts/live.cjs",
+    "verify:package": "node scripts/verify.cjs",
+    "prepare": "npm run build"
+  }
+}
